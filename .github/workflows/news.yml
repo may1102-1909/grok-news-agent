@@ -1,4 +1,4 @@
-name: Grok 4.7 Tech News Agent
+name: Gemini 3.8 Flash Tech News Agent
 
 on:
   schedule:
@@ -23,7 +23,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: grok-news-agent
+  group: news-agent
   cancel-in-progress: false
 
 jobs:
@@ -43,7 +43,7 @@ jobs:
 
       - name: Generate newsletter
         env:
-          FREEMODEL_API_KEY: ${{ secrets.FREEMODEL_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           EDITION: ${{ github.event.inputs.edition }}
         run: python news_agent.py
 
