@@ -1,0 +1,46 @@
+name: Grok 4.7 Tech News Agent
+
+on:
+  schedule:
+    - cron: '30 2 * * *'   # 08:00 IST (Morning Brief)
+    - cron: '30 8 * * *'   # 14:00 IST (Afternoon Pulse)
+    - cron: '30 15 * * *'  # 21:00 IST (Night Wrap-Up)
+
+  workflow_dispatch:     # Allow manual trigger from GitHub UI
+
+jobs:
+  generate-news:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          pip install xai-sdk requests
+
+      - name: Run Tech News Agent
+        run: |
+          python news_agent.py
+        env:
+          XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EDITION: ${{ github.event.inputs.edition || 'night' }}   # For manual runs
+
+      - name: Commit and push changes
+        run: |
+          git config user.name "grok-news-agent"
+          git config user.email "grok-news-agent[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "chore: auto-generate $(date +%Y-%m-%d) tech brief" || echo "No changes to commit"
+          git push

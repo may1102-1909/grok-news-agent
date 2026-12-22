@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grok 4.7 Tech Brief — {{edition}}</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap');
+        
+        :root {
+            --primary: #00ff9d;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', system_ui, sans-serif;
+            line-height: 1.6;
+            color: #e5e7eb;
+            background: #0a0a0a;
+            padding: 20px;
+            max-width: 820px;
+            margin: 0 auto;
+        }
+        
+        .container {
+            background: #111111;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 0 0 1px rgba(255,255,255,0.05);
+        }
+        
+        header {
+            background: linear-gradient(90deg, #111111, #1f1f1f);
+            padding: 28px 32px;
+            border-bottom: 1px solid #222;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        
+        .logo-dot {
+            width: 10px;
+            height: 10px;
+            background: var(--primary);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 28px;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+        }
+        
+        .subtitle {
+            color: #9ca3af;
+            font-size: 15px;
+            margin-top: 4px;
+        }
+        
+        .edition-badge {
+            position: absolute;
+            top: 28px;
+            right: 32px;
+            background: #222;
+            color: var(--primary);
+            font-size: 13px;
+            font-weight: 600;
+            padding: 4px 14px;
+            border-radius: 9999px;
+            letter-spacing: 0.5px;
+        }
+        
+        main {
+            padding: 32px;
+        }
+        
+        .timestamp {
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 22px;
+            margin: 32px 0 12px;
+            color: #f8fafc;
+        }
+        
+        .headline {
+            font-size: 21px;
+            font-weight: 600;
+            line-height: 1.25;
+            margin-bottom: 12px;
+            color: #f1f5f9;
+        }
+        
+        .summary {
+            color: #cbd5e1;
+            font-size: 15.2px;
+            margin-bottom: 14px;
+        }
+        
+        .why {
+            background: #1a1a1a;
+            padding: 14px 18px;
+            border-left: 3px solid var(--primary);
+            font-size: 14px;
+            color: #94a3b8;
+            margin: 12px 0;
+        }
+        
+        .source {
+            color: #60a5fa;
+            font-size: 14px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 8px;
+        }
+        
+        .source:hover {
+            text-decoration: underline;
+        }
+        
+        .trending {
+            background: #1a1a1a;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 24px 0;
+        }
+        
+        .trending h3 {
+            color: #f1f5f9;
+            margin-bottom: 12px;
+            font-size: 16px;
+        }
+        
+        .trending-item {
+            padding: 10px 0;
+            border-bottom: 1px solid #222;
+            font-size: 14.5px;
+        }
+        
+        .trending-item:last-child {
+            border-bottom: none;
+        }
+        
+        .trending-item strong {
+            color: #60a5fa;
+        }
+        
+        .links {
+            display: grid;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        
+        .link-item {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+        
+        .link-num {
+            background: #222;
+            color: #64748b;
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+        
+        footer {
+            background: #0a0a0a;
+            padding: 20px 32px;
+            font-size: 12px;
+            color: #64748b;
+            border-top: 1px solid #222;
+            text-align: center;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+        
+        @media (max-width: 640px) {
+            body { padding: 12px; }
+            .container { border-radius: 16px; }
+            header { padding: 22px 24px; }
+            h1 { font-size: 24px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-dot"></div>
+                <span style="font-size:18px; font-weight:700; letter-spacing:-0.5px;">GROK</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                <div>
+                    <h1>Tech Brief</h1>
+                    <div class="subtitle">{{edition | upper}} Edition • {{date}}</div>
+                </div>
+                <div class="edition-badge">{{edition | upper}}</div>
+            </div>
+        </header>
+
+        <main>
+            <div class="timestamp">
+                <span>🕒</span>
+                <span>Generated {{date}} • Powered by Grok 4.7</span>
+            </div>
+
+            <div id="content">
+                <!-- Content injected by Python -->
+            </div>
+        </main>
+
+        <footer>
+            Bookmark this page • Updates every day at 8AM, 2PM &amp; 9PM IST
+        </footer>
+    </div>
+
+    <script>
+        // Auto refresh
+        console.log('%c✅ Grok 4.7 Tech News Agent ready', 'color:#00ff9d; font-family:monospace');
+    </script>
+</body>
+</html>
