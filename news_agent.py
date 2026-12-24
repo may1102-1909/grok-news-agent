@@ -196,10 +196,18 @@ async def fetch_x_news() -> List[Dict]:
         return []
 
     try:
-        api = API(X_DB_FILE)
+        from httpx import HTTPStatusError
+    except Exception:
+        HTTPStatusError = ()  # type: ignore[assignment,misc]
+
+    try:
+        try:
+            api = API(X_DB_FILE, raise_when_no_account=True)
+        except TypeError:
+            api = API(X_DB_FILE)
         await api.pool.add_account_cookies("burner1", cookies)
     except Exception as exc:
-        print(f"[warn] X account setup failed ({exc}) — skipping X scraping")
+        print(f"[warn] X account setup failed ({exc}) — falling back to RSS")
         return []
 
     posts: List[Dict] = []
@@ -209,8 +217,26 @@ async def fetch_x_news() -> List[Dict]:
         if index > 0:
             await asyncio.sleep(random.uniform(3, 8))
         try:
-            tweets = await gather(api.search(query, limit=X_SEARCH_LIMIT))
+            tweets = await asyncio.wait_for(
+                gather(api.search(query, limit=X_SEARCH_LIMIT)),
+                timeout=20,
+            )
+        except asyncio.TimeoutError:
+            print("[warn] X search timed out waiting on queue — falling back to RSS")
+            return posts
+        except (HTTPStatusError, RuntimeError) as exc:
+            print(f"[warn] X search unavailable ({type(exc).__name__}: {exc}) — falling back to RSS")
+            return posts
         except Exception as exc:
+            msg = str(exc).lower()
+            if (
+                "403" in msg
+                or "no account available" in msg
+                or "queue" in msg
+                or "httpstatuserror" in type(exc).__name__.lower()
+            ):
+                print(f"[warn] X search blocked/unavailable ({type(exc).__name__}: {exc}) — falling back to RSS")
+                return posts
             print(f"[warn] X search failed for query {query!r}: {exc}")
             continue
 
