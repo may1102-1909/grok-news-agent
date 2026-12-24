@@ -24,7 +24,7 @@ from typing import List, Dict, Optional
 import feedparser
 from google import genai
 
-MODEL = "gemini-3.8-flash"
+MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash"]
 OUTPUT_FILE = Path("index.html")
 
 # Free RSS feeds — AI, agents, ML & open-source news
@@ -411,20 +411,45 @@ def main() -> int:
     client = genai.Client(api_key=api_key)
     prompt = build_prompt(edition, items, now_ist, x_posts)
 
-    print(f"[gemini] Calling {MODEL} (RSS headlines + {len(x_posts)} X posts in prompt, no search tool) ...")
-    interaction = client.interactions.create(
-        model=MODEL,
-        input=prompt,
-    )
+    raw_text = ""
+    used_model = None
+    last_error = None
+    for index, model_name in enumerate(MODELS):
+        print(
+            f"[gemini] Calling {model_name} "
+            f"(RSS headlines + {len(x_posts)} X posts in prompt, no search tool) ..."
+        )
+        try:
+            interaction = client.interactions.create(
+                model=model_name,
+                input=prompt,
+            )
+            candidate = (interaction.output_text or "").strip()
+            if not candidate:
+                raise RuntimeError(f"{model_name} returned an empty response")
+            raw_text = candidate
+            used_model = model_name
+            break
+        except Exception as exc:
+            last_error = exc
+            err_type = type(exc).__name__
+            if index < len(MODELS) - 1:
+                next_model = MODELS[index + 1]
+                print(
+                    f"[warn] {model_name} failed ({err_type}: {exc}) — "
+                    f"waiting 5s and trying {next_model} ..."
+                )
+                time.sleep(5)
+            else:
+                print(f"[error] {model_name} failed ({err_type}: {exc})")
 
-    raw_text = (interaction.output_text or "").strip()
     if not raw_text:
-        print("[error] Model returned an empty response", file=sys.stderr)
+        print(f"[error] All Gemini models failed (last error: {last_error})", file=sys.stderr)
         return 1
 
     page_html = ensure_complete_page(strip_code_fences(raw_text), edition, now_ist)
     OUTPUT_FILE.write_text(page_html, encoding="utf-8")
-    print(f"[ok] Wrote {OUTPUT_FILE} ({len(page_html):,} chars)")
+    print(f"[ok] Wrote {OUTPUT_FILE} using {used_model} ({len(page_html):,} chars)")
     return 0
 
 
