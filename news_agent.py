@@ -13,6 +13,8 @@ import re
 import sys
 import time
 import html
+import random
+import asyncio
 import datetime
 import urllib.request
 import urllib.error
@@ -25,22 +27,24 @@ from google import genai
 MODEL = "gemini-3.8-flash"
 OUTPUT_FILE = Path("index.html")
 
-# Free RSS feeds — tech + AI + startup + world tech news
+# Free RSS feeds — AI, agents, ML & open-source news
 RSS_FEEDS = [
-    ("TechCrunch", "https://techcrunch.com/feed/"),
-    ("The Verge", "https://www.theverge.com/rss/index.xml"),
-    ("Hacker News", "https://hnrss.org/frontpage"),
-    ("Ars Technica", "https://feeds.arstechnica.com/arstechnica/index"),
-    ("Engadget", "https://www.engadget.com/rss.xml"),
-    ("Wired", "https://www.wired.com/feed/rss"),
-    ("MIT Technology Review", "https://www.technologyreview.com/feed/"),
-    ("BBC Technology", "https://feeds.bbci.co.uk/news/technology/rss.xml"),
-    ("Techmeme", "https://www.techmeme.com/feed.xml"),
+    (
+        "Google News AI",
+        "https://news.google.com/rss/search?q=AI+agents+OR+LLM+OR+OpenAI+OR+Nvidia+OR+open+source+AI+when:1d&hl=en-US&gl=US&ceid=US:en",
+    ),
+    ("Hugging Face Blog", "https://huggingface.co/blog/feed.xml"),
+    ("TechCrunch AI", "https://techcrunch.com/category/artificial-intelligence/feed/"),
+    ("The Verge AI", "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml"),
+    ("Hacker News AI", "https://hnrss.org/newest?q=AI+OR+LLM+OR+agent&points=100"),
+    ("Ars Technica", "https://feeds.arstechnica.com/arstechnica/technology-lab"),
+    ("Latent Space", "https://www.latent.space/feed"),
+    ("Simon Willison", "https://simonwillison.net/atom/everything/"),
 ]
 
 MAX_PER_FEED = 5           # cap stories taken from any single feed
-MAX_TOTAL_ITEMS = 45       # total headlines passed to Gemini
-SUMMARY_MAX_CHARS = 220
+MAX_TOTAL_ITEMS = 40       # total headlines passed to Gemini (8 feeds x 5)
+SUMMARY_MAX_CHARS = 160
 
 IST = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
 USER_AGENT = (
@@ -53,6 +57,27 @@ EDITION_META = {
     "afternoon": ("Afternoon Pulse", "Breaking tech, AI & startup updates"),
     "night": ("Night Wrap-Up", "Top tech, AI & startup stories of the day"),
 }
+
+# X scraping (twscrape) — all 68 AI creators batched safely into 7 queries
+X_DB_FILE = "accounts.db"
+X_SEARCH_LIMIT = 15
+X_MAX_TWEET_CHARS = 220
+X_QUERIES = [
+    # Batch 1 (Agent Builders)
+    "from:steipete OR from:thsottiaux OR from:AlexFinn OR from:nateherk OR from:Teknium OR from:mckaywrigley OR from:mntruell OR from:leerob OR from:ericzakariasson OR from:rileybrown",
+    # Batch 2 (Coding & Frameworks)
+    "from:corbin_braun OR from:trq212 OR from:jerryjliu0 OR from:_philschmid OR from:jxnlco OR from:HamelHusain OR from:svpino OR from:ammaar OR from:levelsio OR from:marclou",
+    # Batch 3 (Agents & Educators)
+    "from:hwchase17 OR from:bcherny OR from:simonw OR from:mattshumer_ OR from:karpathy OR from:AndrewYNg OR from:emollick OR from:swyx OR from:rowancheung OR from:_akhaliq",
+    # Batch 4 (Lab Leaders)
+    "from:sama OR from:gdb OR from:DarioAmodei OR from:demishassabis OR from:ylecun OR from:drfeifei OR from:fchollet OR from:drjimfan OR from:polynoamial OR from:JeffDean",
+    # Batch 5 (ML & Open Source)
+    "from:rasbt OR from:natolambert OR from:chipro OR from:OfficialLoganK OR from:alexalbert__ OR from:ClementDelangue OR from:Thom_Wolf OR from:osanseviero OR from:arthurmensch OR from:hardmaru",
+    # Batch 6 (Daily Curators & Analysts)
+    "from:minchoi OR from:kimmonismus OR from:heyBarsee OR from:heykahn OR from:alliekmiller OR from:gregisenberg OR from:LinusEkenstam OR from:nickfloats OR from:fofrAI OR from:dwarkesh_sp",
+    # Batch 7 (India & Global Founders)
+    "from:AravSrinivas OR from:bindureddy OR from:waitin4agi_ OR from:rrishijain OR from:aaditsh OR from:DAIEvolutionHub OR from:thetanmay OR from:warikoo",
+]
 
 
 def get_edition() -> str:
@@ -153,6 +178,89 @@ def fetch_rss_headlines() -> List[Dict]:
     return deduped[:MAX_TOTAL_ITEMS]
 
 
+async def fetch_x_news() -> List[Dict]:
+    """
+    Scrape recent X posts with twscrape. Never raises: if X_COOKIES is missing,
+    invalid, or X rate-limits/blocks a query, log and return whatever we have
+    (possibly an empty list) so the RSS-only newsletter still gets generated.
+    """
+    cookies = (os.getenv("X_COOKIES") or "").strip()
+    if not cookies:
+        print("[x] X_COOKIES not set or empty — skipping X scraping")
+        return []
+
+    try:
+        from twscrape import API, gather
+    except Exception as exc:
+        print(f"[warn] twscrape unavailable ({exc}) — skipping X scraping")
+        return []
+
+    try:
+        api = API(X_DB_FILE)
+        await api.pool.add_account_cookies("burner1", cookies)
+    except Exception as exc:
+        print(f"[warn] X account setup failed ({exc}) — skipping X scraping")
+        return []
+
+    posts: List[Dict] = []
+    seen_ids = set()
+
+    for index, query in enumerate(X_QUERIES):
+        if index > 0:
+            await asyncio.sleep(random.uniform(3, 8))
+        try:
+            tweets = await gather(api.search(query, limit=X_SEARCH_LIMIT))
+        except Exception as exc:
+            print(f"[warn] X search failed for query {query!r}: {exc}")
+            continue
+
+        print(f"[x] query {query!r}: {len(tweets)} tweets")
+        for tweet in tweets:
+            tweet_id = str(getattr(tweet, "id", "") or getattr(tweet, "id_str", ""))
+            if not tweet_id or tweet_id in seen_ids:
+                continue
+            seen_ids.add(tweet_id)
+
+            user = getattr(tweet, "user", None)
+            handle = getattr(user, "username", "") or "unknown"
+            name = getattr(user, "displayname", "") or handle
+            text = strip_html(
+                getattr(tweet, "rawContent", "") or getattr(tweet, "content", "")
+            )
+            url = getattr(tweet, "url", "") or f"https://x.com/{handle}/status/{tweet_id}"
+            date = getattr(tweet, "date", None)
+            when = (
+                date.astimezone(IST).strftime("%d %b %Y, %I:%M %p IST")
+                if isinstance(date, datetime.datetime)
+                else ""
+            )
+            posts.append(
+                {
+                    "handle": handle,
+                    "name": name,
+                    "text": text[:X_MAX_TWEET_CHARS],
+                    "url": url,
+                    "when": when,
+                    "likes": getattr(tweet, "likeCount", 0) or 0,
+                    "retweets": getattr(tweet, "retweetCount", 0) or 0,
+                }
+            )
+
+    print(f"[x] {len(posts)} unique tweets collected")
+    return posts
+
+
+def format_x_posts_for_prompt(posts: List[Dict]) -> str:
+    """Render scraped X posts as @{username}: {text[:220]} + link."""
+    lines = []
+    for index, post in enumerate(posts, 1):
+        snippet = post["text"][:X_MAX_TWEET_CHARS]
+        line = f"{index}. @{post['handle']}: {snippet}"
+        line += f"\n   Link: {post['url']}"
+        lines.append(line)
+    return "\n".join(lines)
+
+
 def format_headlines_for_prompt(items: List[Dict]) -> str:
     """Render RSS items as a numbered list the model can cite from."""
     lines = []
@@ -168,29 +276,56 @@ def format_headlines_for_prompt(items: List[Dict]) -> str:
     return "\n".join(lines)
 
 
-def build_prompt(edition: str, items: List[Dict], now_ist: datetime.datetime) -> str:
+def build_prompt(
+    edition: str,
+    items: List[Dict],
+    now_ist: datetime.datetime,
+    x_posts: Optional[List[Dict]] = None,
+) -> str:
     title, focus = EDITION_META[edition]
     date_str = now_ist.strftime("%A, %d %B %Y, %I:%M %p IST")
     headlines = format_headlines_for_prompt(items)
+    x_posts = x_posts or []
 
-    return f"""You are a sharp, no-fluff tech news editor writing the "{title}" edition on {date_str}.
+    if x_posts:
+        x_section = (
+            "LIVE POSTS ON X (from the 68 tracked AI creators via twscrape):\n"
+            + format_x_posts_for_prompt(x_posts)
+        )
+        x_guidance = (
+            '   - Section 3 "Voices on X (From Your 68 Creators)": pick the highest-signal posts '
+            "from the X list above. For each item include the @handle, a concise takeaway, and a "
+            "link using the exact Link: URL from the X list. Skip duplicates and low-signal posts.\n"
+        )
+    else:
+        x_section = "LIVE POSTS ON X: none were collected for this run (X_COOKIES missing or X scraping unavailable)."
+        x_guidance = (
+            '   - Section 3 "Voices on X (From Your 68 Creators)": include this section heading with '
+            'a single short note: "No X posts collected in this run (relying on RSS feeds)."\n'
+        )
+
+    return f"""You are a sharp, no-fluff AI news editor writing the "{title}" edition on {date_str}.
 Focus: {focus}.
 
-Below are the latest headlines fetched from live RSS feeds, sorted newest first. Use ONLY these items as your source material. Do not invent stories, facts, numbers, or URLs. Every link in your HTML must be copied exactly from the "Link:" lines below.
+Below are the latest headlines fetched from AI/ML/open-source RSS feeds (sorted newest first) and live posts from X. Use ONLY these items as your source material. Do not invent stories, facts, numbers, or URLs. Every link in your HTML must be copied exactly from the "Link:" lines below.
 
+RSS HEADLINES:
 {headlines}
 
+{x_section}
+
 Tasks:
-1. Pick the 6 to 8 most important stories for "Top Stories" (prioritize tech, AI, startups, chips, product launches, and policy news from the last 8 hours where available).
-2. Pick 4 to 6 more items for "Quick Hits".
-3. Write ONE complete, self-contained, minimalist HTML page:
+1. Select the most important AI, agent, and ML stories for "Top AI, Agent & ML Stories".
+2. Select the best open-source, model, paper, repo, Hugging Face, and developer-tool updates for "Open-Source & Research Drops".
+3. Curate the highest-signal creator posts for "Voices on X (From Your 68 Creators)".
+4. Write ONE complete, self-contained, minimalist HTML page:
    - Start with <!DOCTYPE html> and include <html lang="en">, <head>, <meta charset>, viewport meta, <title>, inline <style> (no external fonts, CSS, or scripts), and <body>.
    - Design: clean, minimalist, mobile-first, light background, generous whitespace, readable typography, subtle dividers.
-   - Header: "{title}", today's date ({now_ist.strftime('%d %B %Y')}), and one-line tagline.
-   - Section "Top Stories": for each story include a bold headline, a 2-line summary of what happened, a short "Why it matters" line, and a source link using the exact URL from the list with the source name as link text.
-   - Section "Quick Hits": short bulleted items, each linking to the exact URL from the list with a one-line takeaway and source name.
-   - Section "What to Watch": 1 to 2 sentences on themes to watch, grounded only in the provided items.
-   - Footer: "Auto-generated by Gemini 3.8 Flash • Updates daily at 8:00 AM, 2:00 PM & 9:00 PM IST".
+   - Header: "{title}", current IST timestamp ({date_str}), and a one-line tagline.
+   - Include these exact sections in order:
+     - Section 1 "Top AI, Agent & ML Stories": from the news articles + RSS. For each story include a bold headline, a 1-2 line summary, a short "Why it matters" line, and a source link using the exact URL from the list with the source name as link text.
+     - Section 2 "Open-Source & Research Drops": models, papers, repos, Hugging Face, and tools from the RSS list. Short, scannable items with exact source links.
+{x_guidance}   - Footer: "Auto-generated by Gemini 3.8 Flash • Updated {date_str}".
 
 Strict rules:
 - Skip rumors, clickbait, sponsored content, and duplicate stories.
@@ -266,10 +401,17 @@ def main() -> int:
         return 1
     print(f"[rss] {len(items)} unique headlines collected")
 
-    client = genai.Client(api_key=api_key)
-    prompt = build_prompt(edition, items, now_ist)
+    try:
+        x_posts = asyncio.run(fetch_x_news())
+    except Exception as exc:
+        print(f"[warn] X scraping failed ({exc}) — continuing with RSS only")
+        x_posts = []
+    print(f"[x] {len(x_posts)} X posts available for prompt")
 
-    print(f"[gemini] Calling {MODEL} (RSS headlines in prompt, no search tool) ...")
+    client = genai.Client(api_key=api_key)
+    prompt = build_prompt(edition, items, now_ist, x_posts)
+
+    print(f"[gemini] Calling {MODEL} (RSS headlines + {len(x_posts)} X posts in prompt, no search tool) ...")
     interaction = client.interactions.create(
         model=MODEL,
         input=prompt,
