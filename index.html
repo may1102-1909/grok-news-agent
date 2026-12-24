@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Night Wrap-Up — Tuesday, 22 December 2026</title>
+  <title>Afternoon Pulse — 24 December 2026</title>
   <style>
     :root {
-      --bg: #f9f9fb;
+      --bg: #fcfcfc;
       --card-bg: #ffffff;
-      --text: #111827;
-      --text-muted: #4b5563;
-      --border: #e5e7eb;
-      --accent: #2563eb;
+      --text: #1a1a1a;
+      --text-muted: #555555;
+      --border: #e5e5e5;
+      --accent: #0044cc;
     }
     * {
       box-sizing: border-box;
@@ -34,188 +34,178 @@
       margin-bottom: 24px;
       border-bottom: 1px solid var(--border);
     }
-    header h1 {
-      font-size: 1.75rem;
+    h1 {
+      font-size: 24px;
       font-weight: 700;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.5px;
+      color: var(--text);
     }
-    header .meta {
-      font-size: 0.875rem;
+    .date-meta {
+      font-size: 13px;
       color: var(--text-muted);
       margin-top: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
     }
-    header .tagline {
-      font-size: 0.95rem;
-      color: var(--text);
-      margin-top: 8px;
+    .tagline {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 6px;
     }
     section {
       margin-bottom: 32px;
     }
     h2 {
-      font-size: 1.15rem;
-      font-weight: 600;
+      font-size: 14px;
+      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.8px;
       color: var(--text-muted);
       margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
     }
     .story {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 16px;
-      margin-bottom: 16px;
+      margin-bottom: 20px;
     }
-    .story h3 {
-      font-size: 1.05rem;
+    .story-title {
+      font-size: 17px;
       font-weight: 600;
-      margin-bottom: 8px;
       line-height: 1.35;
-    }
-    .story p {
-      font-size: 0.925rem;
       color: var(--text);
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
-    .story .context {
-      font-size: 0.875rem;
+    .story-body {
+      font-size: 14px;
+      color: #333333;
+      margin-bottom: 4px;
+    }
+    .story-impact {
+      font-size: 13px;
       color: var(--text-muted);
-      margin-bottom: 10px;
+      margin-bottom: 4px;
     }
-    .story .source, .quick-hits a {
-      font-size: 0.85rem;
+    .source-link {
+      font-size: 12px;
       color: var(--accent);
       text-decoration: none;
       font-weight: 500;
     }
-    .story .source:hover, .quick-hits a:hover {
+    .source-link:hover {
       text-decoration: underline;
     }
-    .quick-hits {
-      list-style-type: none;
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 12px 16px;
+    ul.hit-list {
+      list-style-type: square;
+      padding-left: 18px;
     }
-    .quick-hits li {
-      font-size: 0.925rem;
-      padding: 8px 0;
-      border-bottom: 1px solid var(--border);
+    li.hit-item {
+      font-size: 14px;
+      margin-bottom: 12px;
+      color: #333333;
     }
-    .quick-hits li:last-child {
-      border-bottom: none;
-    }
-    .watch-box {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--text);
-      border-radius: 4px;
-      padding: 14px 16px;
-      font-size: 0.925rem;
-      color: var(--text);
+    .watch-text {
+      font-size: 14px;
+      color: #333333;
+      line-height: 1.6;
     }
     footer {
       border-top: 1px solid var(--border);
       padding-top: 16px;
-      font-size: 0.8rem;
+      margin-top: 36px;
+      font-size: 12px;
       color: var(--text-muted);
-      text-align: center;
     }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <h1>Night Wrap-Up</h1>
-      <div class="meta">Tuesday, 22 December 2026 &bull; 11:48 PM IST</div>
-      <div class="tagline">The essential briefing on today’s top tech, artificial intelligence, and startup developments.</div>
+      <h1>Afternoon Pulse</h1>
+      <div class="date-meta">Thursday, 24 December 2026</div>
+      <p class="tagline">Daily executive briefing on AI systems, enterprise infrastructure, and platform security.</p>
     </header>
 
     <section>
       <h2>Top Stories</h2>
 
       <article class="story">
-        <h3>FTC and States Sue Roblox Over Child Safety Deception</h3>
-        <p>The Federal Trade Commission, alongside Utah and Pennsylvania, filed a lawsuit accusing Roblox and CEO David Baszucki of deceptive practices. Regulators allege the platform misled parents about controls intended to prevent contact between minors and online predators.</p>
-        <p class="context"><strong>Why it matters:</strong> Major gaming networks face intensifying regulatory crackdowns over platform design and child safety disclosures.</p>
-        <a class="source" href="https://techcrunch.com/2026/12/22/ftc-sues-roblox-for-allegedly-deceiving-parents-about-child-safety/">Read more at TechCrunch</a>
+        <h3 class="story-title">Hardware and Chip Buybacks Cross $140B on Data Center Wave</h3>
+        <p class="story-body">Deutsche Bank reports that share repurchases by chip, hardware, and engineering suppliers hit $140.5 billion through late September. The total marks a fourfold surge over 2023 levels as surging cloud infrastructure revenues return cash to investors.</p>
+        <p class="story-impact"><strong>Why it matters:</strong> Capital expenditures are accelerating straight into balance-sheet consolidation, signaling that infrastructure providers expect sustained enterprise compute requirements.</p>
+        <a class="source-link" href="https://www.techmeme.com/261224/p12#a261224p12">Techmeme</a>
       </article>
 
       <article class="story">
-        <h3>Congress Imposes Sweeping Chip Export Restrictions Against China</h3>
-        <p>Lawmakers advanced what is described as the strongest export control package to date, escalating trade friction between Washington and Beijing. The bipartisan legislation limits semiconductor shipments, directly colliding with administration efforts to maintain a trade truce.</p>
-        <p class="context"><strong>Why it matters:</strong> The policy presents immediate operational headwinds for hardware suppliers while reshaping global supply chains for advanced AI hardware.</p>
-        <a class="source" href="https://arstechnica.com/tech-policy/2026/12/congress-just-made-it-a-lot-harder-for-trump-to-keep-his-trade-truce-with-china/">Read more at Ars Technica</a>
+        <h3 class="story-title">SpaceX Discloses Restrictions on Ukraine’s Starlink Over Unauthorized Drone Usage</h3>
+        <p class="story-body">SpaceX released an official explanation detailing why it deliberately slowed satellite network connections across Ukrainian operational zones. The company confirmed the throttle was implemented directly to curtail unauthorized aerial drone telecommunications.</p>
+        <p class="story-impact"><strong>Why it matters:</strong> Commercial satellite providers remain entangled in sovereign defense operations, establishing stark precedents for dual-use operational governance.</p>
+        <a class="source-link" href="https://www.engadget.com/2356123/spacex-throttled-ukraine-starlink-connection-unauthorized-drone-use/">Engadget</a>
       </article>
 
       <article class="story">
-        <h3>Anthropic Evaluates AI Patching Capability as Defensive Backlog Persists</h3>
-        <p>A new research report from Anthropic reveals that Claude has significantly improved at generating actionable security patches rather than merely flagging bugs. However, empirical findings show software defenders remain heavily outpaced by vulnerability volumes.</p>
-        <p class="context"><strong>Why it matters:</strong> Automated code generation is moving into defensive infrastructure, though software maintenance backlogs still threaten security posture.</p>
-        <a class="source" href="https://www.wired.com/story/theres-good-news-and-bad-news-in-anthropics-new-open-source-patch-report/">Read more at Wired</a>
+        <h3 class="story-title">Amazon Cancels $45M Sam Altman Film Following Executive Review</h3>
+        <p class="story-body">Amazon has terminated <em>Artificial</em>, a $45 million film critical of OpenAI CEO Sam Altman, following direct review by CEO Andy Jassy. Jassy made the cancellation determination after internal consultations with Amazon MGM Studios head Mike Hopkins.</p>
+        <p class="story-impact"><strong>Why it matters:</strong> The shelving highlights the delicate diplomatic ties between cloud hyperscalers and the frontier AI executives driving enterprise platform deals.</p>
+        <a class="source-link" href="https://www.techmeme.com/261224/p11#a261224p11">Techmeme</a>
       </article>
 
       <article class="story">
-        <h3>Mistral Launches Scientific Research Unit Mistral Discovery</h3>
-        <p>French AI lab Mistral announced Mistral Discovery, an internal 12-person research team focused on scientific modeling and physical simulations. The initiative adopts a Bell Labs-style setup to target fundamental computational challenges beyond text processing.</p>
-        <p class="context"><strong>Why it matters:</strong> Frontier AI developers are repositioning resources toward domain-specific breakthroughs in materials and scientific discovery.</p>
-        <a class="source" href="https://mistral.ai/news/mistral-discovery/">Read more at Hacker News</a>
+        <h3 class="story-title">Microsoft Profiles Attacker Infrastructure and Costs in Agentic Cyberattacks</h3>
+        <p class="story-body">Microsoft Security researchers analyzed hundreds of exposed, attacker-controlled servers to document how threat groups deploy autonomous AI agents. The investigation provides concrete benchmarks on the token volumes and inference costs required to wage agentic network campaigns.</p>
+        <p class="story-impact"><strong>Why it matters:</strong> Documenting the operational economics of automated hacking allows defensive architectures to identify resource spikes and model behaviors before intrusions mature.</p>
+        <a class="source-link" href="https://www.techmeme.com/261224/p9#a261224p9">Techmeme</a>
       </article>
 
       <article class="story">
-        <h3>Leaked White House Memo Details Federal Enforcement Pathways for AI</h3>
-        <p>An internal task force document identifies existing federal statutes that agencies can leverage to penalize illicit conduct by AI developers and users. The framework targets unauthorized data usage, civil rights infringements, and security breaches under current legal authorities.</p>
-        <p class="context"><strong>Why it matters:</strong> Executive agencies are preparing to deploy legacy regulatory tools against AI firms without waiting for new congressional legislation.</p>
-        <a class="source" href="https://www.techmeme.com/261222/p31#a261222p31">Read more at Techmeme</a>
+        <h3 class="story-title">Scrutiny Mounts Over Gaps in Claude-Generated Cryptographic Proofs</h3>
+        <p class="story-body">An independent review of 222 Claude-authored technical notes by Symbolic Software identified 10 severe cases of overstated claims in algorithmic proofs. The report concludes that labels indicating work was "proved in Lean" often conceal critical underlying formalization omissions.</p>
+        <p class="story-impact"><strong>Why it matters:</strong> As automated theorem-proving expands into mission-critical cryptography, synthetic mathematical validations still demand stringent external verification.</p>
+        <a class="source-link" href="https://www.techmeme.com/261224/p8#a261224p8">Techmeme</a>
       </article>
 
       <article class="story">
-        <h3>Cognition Deploys Devin AI Coding Agent to iOS and iPadOS</h3>
-        <p>Cognition released mobile interfaces for its autonomous software engineer Devin, allowing engineers to assign workflows from phones and tablets. The release lets users review automated pull requests and trigger repository merges away from desktop workstations.</p>
-        <p class="context"><strong>Why it matters:</strong> As autonomous coding tools mature, workflows are shifting from active local prompting to continuous remote oversight.</p>
-        <a class="source" href="https://techcrunch.com/2026/12/22/cognition-brings-its-ai-coding-agent-devin-to-iphone-and-ipad/">Read more at TechCrunch</a>
+        <h3 class="story-title">Tesla Delivers First Fully Autonomous Cybercab to Private Customer</h3>
+        <p class="story-body">Tesla delivered its first production Cybercab—configured without a steering wheel or pedals—directly to a private buyer in Austin, Texas. The autonomous vehicle navigated from the factory to the residence amid ongoing federal regulatory safety evaluations.</p>
+        <p class="story-impact"><strong>Why it matters:</strong> Moving driverless, control-free hardware into private hands elevates liability challenges from test fleets to open commercial roadways.</p>
+        <a class="source-link" href="https://www.theverge.com/transportation/1062349/tesla-first-autonomous-cybercab-private-delivery-austin-mkbhd-bet">The Verge</a>
       </article>
 
       <article class="story">
-        <h3>Uber and WeRide Bring Autonomous GXR Fleet to London</h3>
-        <p>Uber and autonomous mobility firm WeRide confirmed an expansion of their commercial partnership into the United Kingdom. WeRide plans to deploy its purpose-built GXR robotaxis on London roads in the coming weeks.</p>
-        <p class="context"><strong>Why it matters:</strong> Ride-hailing networks continue to accelerate their commercial driverless rollouts across competitive European metro markets.</p>
-        <a class="source" href="https://techcrunch.com/2026/12/22/uber-and-weride-expand-self-driving-vehicle-partnership-to-london/">Read more at TechCrunch</a>
+        <h3 class="story-title">Sam Altman Proposes Federal Agency to Regulate Frontier Artificial Intelligence</h3>
+        <p class="story-body">OpenAI CEO Sam Altman publicly called for the establishment of a dedicated federal oversight agency, stating advanced model safety demands direct governmental control. Altman stated that current systems are now functionally smarter than human operators across several key domains.</p>
+        <p class="story-impact"><strong>Why it matters:</strong> Calls for federal intervention from leading model vendors increase pressure on Washington to establish enforceable compliance mandates.</p>
+        <a class="source-link" href="https://techcrunch.com/2026/12/23/sam-altman-proposes-a-new-federal-agency-says-ai-safety-requires-the-attention-of-the-federal-government/">TechCrunch</a>
       </article>
     </section>
 
     <section>
       <h2>Quick Hits</h2>
-      <ul class="quick-hits">
-        <li>
-          <strong>Intel CEO Launches VC Fund:</strong> Lip-Bu Tan launched Salience Capital with his son to invest in enterprise hardware and chips. <a href="https://www.wired.com/story/intel-ceo-lip-bu-tan-venture-capital-firm-salience-capital/">Wired</a>
+      <ul class="hit-list">
+        <li class="hit-item">
+          Fermion Research unveiled Neutrino-2, a 26-billion-parameter reasoning model compressed to run inside 4.8 GB of memory. — <a class="source-link" href="https://www.fermionresearch.com/research/neutrino-2/">Hacker News</a>
         </li>
-        <li>
-          <strong>Nvidia Governance Contingency:</strong> Jensen Huang confirmed an interim operational committee plan with Nvidia's board for sudden leadership transitions. <a href="https://www.techmeme.com/261222/p30#a261222p30">Techmeme</a>
+        <li class="hit-item">
+          Palo Alto Networks announced plans to acquire Terra Security to defend enterprise networks against autonomous AI cyberattacks. — <a class="source-link" href="https://techcrunch.com/2026/12/23/palo-alto-networks-to-acquire-terra-security-to-tackle-ai-security-threats/">TechCrunch</a>
         </li>
-        <li>
-          <strong>Search Referral Friction:</strong> Google briefly published, then removed, a post acknowledging users click far fewer web links due to integrated AI summaries. <a href="https://www.engadget.com/2354185/google-admits-far-fewer-people-click-through-to-see-the-source-in-search/">Engadget</a>
+        <li class="hit-item">
+          Cloudflare logged a 3,000% jump in incident response calls throughout December as threat actors adopt automated AI exploitation tooling. — <a class="source-link" href="https://techcrunch.com/2026/12/23/cloudflare-reports-3000-jump-in-cyberattack-response-calls-in-december-as-ai-hacking-takes-off/">TechCrunch</a>
         </li>
-        <li>
-          <strong>Web Standards Incident:</strong> The World Wide Web Consortium published a formal disclosure regarding a security breach occurring December 19–20. <a href="https://www.w3.org/blog/2026/security-incident-of-19-20-december-2026/">Hacker News</a>
+        <li class="hit-item">
+          Anthropic researchers outlined collaborative efforts with mathematicians to formalize quantum topology proofs at scale using the Lean verification language. — <a class="source-link" href="https://www.techmeme.com/261224/p10#a261224p10">Techmeme</a>
         </li>
-        <li>
-          <strong>Gaming Outage Cleared:</strong> Microsoft resolved widespread authentication errors that blocked Xbox users from signing in and playing titles. <a href="https://www.bbc.co.uk/news/articles/cqvggl7ee3j3o?at_medium=RSS&at_campaign=rss">BBC Technology</a>
+        <li class="hit-item">
+          A UK judge cautioned legal practitioners against excessive automated submissions, recommending refined prompts and the elimination of Americanisms in court filings. — <a class="source-link" href="https://arstechnica.com/ai/2026/12/avoid-americanisms-drowning-in-ai-complaints-uk-judge-suggests-better-prompts/">Ars Technica</a>
         </li>
       </ul>
     </section>
 
     <section>
       <h2>What to Watch</h2>
-      <div class="watch-box">
-        Watch how federal agencies deploy existing enforcement mechanisms against frontier AI labs following the White House task force memo, alongside the fallout from Congress's aggressive semiconductor restrictions against China.
-      </div>
+      <p class="watch-text">With Cloudflare and Microsoft reporting unprecedented escalations in agent-driven intrusions alongside corporate acquisitions like Palo Alto Networks' buy of Terra Security, look for enterprise budgets to pivot decisively toward automated defense systems as frontier developers lobby for federal statutory oversight.</p>
     </section>
 
     <footer>
-      Auto-generated by Gemini 3.8 Flash &bull; Updates daily at 8:00 AM, 2:00 PM &amp; 9:00 PM IST
+      Auto-generated by Gemini 3.8 Flash • Updates daily at 8:00 AM, 2:00 PM & 9:00 PM IST
     </footer>
   </div>
 </body>
